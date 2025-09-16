@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BDesh Transport - Bangladesh's Premier E-Ticketing Platform{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="/static/css/style.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Your CSS from the frontend goes here */
+        /* I've omitted the CSS for brevity but you should include it */
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-bus"></i>
+                    BDesh <span>Transport</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="#">Book Tickets</a></li>
+                        <li><a href="#">Routes</a></li>
+                        <li><a href="#">Schedules</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-buttons">
+                    {% if user.is_authenticated %}
+                        <a href="#" class="btn btn-outline">My Bookings</a>
+                        <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline">Sign In</a>
+                        <a href="{% url 'register' %}" class="btn btn-primary">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <!-- Your footer content from the frontend -->
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // JavaScript for dynamic form handling and AJAX requests
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-complete for city search
+            const fromSelect = document.getElementById('from');
+            const toSelect = document.getElementById('to');
+            
+            if (fromSelect && toSelect) {
+                // Populate cities from backend
+                fetch('/get-cities/')
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(city => {
+                            const option1 = document.createElement('option');
+                            option1.value = city.id;
+                            option1.textContent = city.text;
+                            fromSelect.appendChild(option1);
+                            
+                            const option2 = document.createElement('option');
+                            option2.value = city.id;
+                            option2.textContent = city.text;
+                            toSelect.appendChild(option2);
+                        });
+                    });
+            }
+            
+            // Add passenger forms dynamically
+            const addPassengerBtn = document.getElementById('add-passenger');
+            const passengerFormset = document.getElementById('passenger-formset');
+            const totalPassengers = document.getElementById('id_passengers');
+            
+            if (addPassengerBtn && passengerFormset && totalPassengers) {
+                let passengerCount = parseInt(totalPassengers.value);
+                
+                addPassengerBtn.addEventListener('click', function() {
+                    if (passengerCount < 10) {
+                        passengerCount++;
+                        totalPassengers.value = passengerCount;
+                        
+                        const newForm = document.createElement('div');
+                        newForm.className = 'passenger-form';
+                        newForm.innerHTML = `
+                            <h4>Passenger ${passengerCount}</h4>
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" name="passenger-${passengerCount}-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" name="passenger-${passengerCount}-age" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select name="passenger-${passengerCount}-gender" required>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        `;
+                        
+                        passengerFormset.appendChild(newForm);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
